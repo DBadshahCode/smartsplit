@@ -38,28 +38,77 @@ class User extends BaseController
      */
     public function addUser()
     {
-        $data = $this->request->getPost();
+        $rules = [
+            'name'     => 'required|min_length[2]|max_length[100]',
+            'email'    => 'required|valid_email|is_unique[users.email]',
+            'password' => 'required|min_length[8]',
+            'role'     => 'permit_empty|in_list[admin,user]',
+        ];
 
-        // Hash password before storing
-        if (!empty($data['password'])) {
-            $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        if (! $this->validate($rules)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => implode(' ', $this->validator->getErrors()),
+            ])->setStatusCode(400);
         }
 
-        $recoveryService = new RecoveryCodeService();
-        $recoveryCode = $recoveryService->generate();
-        $data['recovery_code_hash'] = $recoveryService->hash($recoveryCode);
+        $name     = trim((string) $this->request->getPost('name'));
+        $email    = trim((string) $this->request->getPost('email'));
+        $password = (string) $this->request->getPost('password');
+        $role     = (string) ($this->request->getPost('role') ?: 'user');
 
-        $this->userModel->save($data);
+        $recoveryService = new RecoveryCodeService();
+        $recoveryCode    = $recoveryService->generate();
+
+        $insertData = [
+            'name'               => $name,
+            'email'              => $email,
+            'password'           => password_hash($password, PASSWORD_DEFAULT),
+            'role'               => $role,
+            'recovery_code_hash' => $recoveryService->hash($recoveryCode),
+        ];
+
+        if ($this->userModel->insert($insertData) === false) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Failed to create user.',
+            ])->setStatusCode(500);
+        }
 
         return $this->response->setJSON([
-            'status' => 'success',
+            'status'        => 'success',
             'recovery_code' => $recoveryCode,
         ]);
     }
 
     public function deleteUser(int $id)
     {
+        /** @var UserEntity|null $targetUser */
+        $targetUser = $this->userModel->find($id);
+
+        if (! ($targetUser instanceof UserEntity)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'User not found.',
+            ])->setStatusCode(404);
+        }
+
+        if ($id === (int) $this->currentUser['id']) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'You cannot delete your own account.',
+            ])->setStatusCode(403);
+        }
+
+        if ($targetUser->role === 'admin' && $this->userModel->countAdmins() <= 1) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Cannot delete the last remaining admin.',
+            ])->setStatusCode(403);
+        }
+
         $this->userModel->delete($id);
+
         return $this->response->setJSON(['status' => 'deleted']);
     }
 

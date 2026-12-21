@@ -61,6 +61,11 @@ class Expense extends BaseController
     {
         $data = $this->request->getPost();
 
+        $validationError = $this->validateExpenseInput($data);
+        if ($validationError !== null) {
+            return $this->badRequest($validationError);
+        }
+
         $involvedUserIds = $this->getInvolvedUserIds($data);
 
         if ($involvedUserIds === []) {
@@ -104,8 +109,20 @@ class Expense extends BaseController
 
     public function deleteExpense(int $id)
     {
-        if (!$this->expenseExists($id)) {
+        $expense = $this->findExpense($id);
+
+        if ($expense === null) {
             return $this->notFound('Expense not found.');
+        }
+
+        if (!$this->canEditExpense(
+            $expense,
+            (string) $this->currentUser['role'],
+            (int) $this->currentUser['id']
+        )) {
+            return $this->forbidden(
+                'You do not have permission to delete this expense.'
+            );
         }
 
         $this->db->transStart();
@@ -225,6 +242,11 @@ class Expense extends BaseController
 
         $data = $this->request->getPost();
 
+        $validationError = $this->validateExpenseInput($data);
+        if ($validationError !== null) {
+            return $this->badRequest($validationError);
+        }
+
         $involvedUserIds = $this->getInvolvedUserIds($data);
 
         if ($involvedUserIds === []) {
@@ -282,6 +304,35 @@ class Expense extends BaseController
     private function expenseExists(int $id): bool
     {
         return $this->expenseModel->existsById($id);
+    }
+
+    /**
+     * Validate expense request fields. Returns an error message or null if valid.
+     */
+    private function validateExpenseInput(array $data): ?string
+    {
+        $typeId = (int) ($data['expense_type_id'] ?? 0);
+        if ($typeId <= 0) {
+            return 'A valid expense type is required.';
+        }
+
+        $amount = $data['amount'] ?? null;
+        if (! is_numeric($amount) || (float) $amount <= 0) {
+            return 'Amount must be greater than zero.';
+        }
+
+        $billingMonth = (string) ($data['billing_month'] ?? '');
+        if (! preg_match('/^\d{4}-\d{2}$/', $billingMonth)) {
+            return 'Billing month must be in YYYY-MM format.';
+        }
+
+        $fromDate = trim((string) ($data['from_date'] ?? ''));
+        $toDate   = trim((string) ($data['to_date'] ?? ''));
+        if ($fromDate !== '' && $toDate !== '' && $fromDate > $toDate) {
+            return 'From date cannot be after To date.';
+        }
+
+        return null;
     }
 
     /**
@@ -436,53 +487,5 @@ class Expense extends BaseController
         }
 
         return (int) $expense->paid_by === $currentUserId;
-    }
-
-    /**
-     * Return a 400 Bad Request response.
-     */
-    private function badRequest(string $message)
-    {
-        return $this->response
-            ->setStatusCode(400)
-            ->setJSON([
-                'error' => $message,
-            ]);
-    }
-
-    /**
-     * Return a 403 Forbidden response.
-     */
-    private function forbidden(string $message)
-    {
-        return $this->response
-            ->setStatusCode(403)
-            ->setJSON([
-                'error' => $message,
-            ]);
-    }
-
-    /**
-     * Return a 404 Not Found response.
-     */
-    private function notFound(string $message)
-    {
-        return $this->response
-            ->setStatusCode(404)
-            ->setJSON([
-                'error' => $message,
-            ]);
-    }
-
-    /**
-     * Return a 500 Internal Server Error response.
-     */
-    private function serverError(string $message)
-    {
-        return $this->response
-            ->setStatusCode(500)
-            ->setJSON([
-                'error' => $message,
-            ]);
     }
 }

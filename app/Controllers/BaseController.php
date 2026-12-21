@@ -87,4 +87,34 @@ abstract class BaseController extends Controller
             $data
         );
     }
+
+    protected function jsonError(string $message, int $statusCode): ResponseInterface
+    {
+        return $this->response
+            ->setStatusCode($statusCode)
+            ->setJSON([
+                'status'  => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    protected function badRequest(string $message): ResponseInterface
+    {
+        return $this->jsonError($message, 400);
+    }
+
+    protected function forbidden(string $message): ResponseInterface
+    {
+        return $this->jsonError($message, 403);
+    }
+
+    protected function notFound(string $message): ResponseInterface
+    {
+        return $this->jsonError($message, 404);
+    }
+
+    protected function serverError(string $message): ResponseInterface
+    {
+        return $this->jsonError($message, 500);
+    }
 }

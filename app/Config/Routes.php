@@ -11,7 +11,7 @@ $routes->get('/auth/login', 'Auth::login');
 $routes->post('/auth/authenticate', 'Auth::authenticate', ['filter' => 'throttle']);
 $routes->get('/auth/logout', 'Auth::logout');
 $routes->get('/auth/forgotPassword', 'Auth::forgotPassword');
-$routes->post('/auth/resetWithRecoveryCode', 'Auth::resetWithRecoveryCode');
+$routes->post('/auth/resetWithRecoveryCode', 'Auth::resetWithRecoveryCode', ['filter' => 'throttle']);
 
 // ... rest of your routes unchanged
 
@@ -61,7 +61,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
 });
 
 // ── Admin-only routes ────────────────────────────────────────────
-$routes->group('', ['filter' => 'admin'], function ($routes) {
+$routes->group('', ['filter' => ['auth', 'admin']], function ($routes) {
 
     // Expennses
     $routes->post('expense/bulkDeleteExpenses', 'Expense::bulkDeleteExpenses');
@@ -81,41 +81,46 @@ $routes->group('', ['filter' => 'admin'], function ($routes) {
 
 });
 
-// ── Migration routes (protected by secret key) ──────────────────────────────
-$routes->get('/migrate/(:any)', function ($key) {
-    if ($key !== 'SmartSplit2026') {
-        return 'Unauthorized';
+// ── Migration routes (for shared hosting without CLI; set MIGRATION_KEY in .env) ──
+$verifyMigrationKey = static function (string $key): bool {
+    $expected = (string) env('MIGRATION_KEY', '');
+    return $expected !== '' && hash_equals($expected, $key);
+};
+
+$routes->get('/migrate/(:any)', static function (string $key) use ($verifyMigrationKey) {
+    if (! $verifyMigrationKey($key)) {
+        return response()->setStatusCode(403)->setBody('Unauthorized');
     }
 
     $migrate = \Config\Services::migrations();
-    $seeder = \Config\Database::seeder();
+    $seeder  = \Config\Database::seeder();
 
     try {
         $migrate->latest();
         $seeder->call('UserSeeder');
         $seeder->call('ExpenseTypeSeeder');
         return 'Migration + Seeding successful.';
-    } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
+    } catch (\Throwable $e) {
+        return response()->setStatusCode(500)->setBody('Error: ' . $e->getMessage());
     }
 });
 
-$routes->get('/migrate-only/(:any)', function ($key) {
-    if ($key !== 'SmartSplit2026') {
-        return 'Unauthorized';
+$routes->get('/migrate-only/(:any)', static function (string $key) use ($verifyMigrationKey) {
+    if (! $verifyMigrationKey($key)) {
+        return response()->setStatusCode(403)->setBody('Unauthorized');
     }
 
     try {
         \Config\Services::migrations()->latest();
         return 'Migration successful.';
-    } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
+    } catch (\Throwable $e) {
+        return response()->setStatusCode(500)->setBody('Error: ' . $e->getMessage());
     }
 });
 
-$routes->get('/seed-only/(:any)', function ($key) {
-    if ($key !== 'SmartSplit2026') {
-        return 'Unauthorized';
+$routes->get('/seed-only/(:any)', static function (string $key) use ($verifyMigrationKey) {
+    if (! $verifyMigrationKey($key)) {
+        return response()->setStatusCode(403)->setBody('Unauthorized');
     }
 
     $seeder = \Config\Database::seeder();
@@ -125,7 +130,7 @@ $routes->get('/seed-only/(:any)', function ($key) {
         $seeder->call('ExpenseTypeSeeder');
         $seeder->call('ExpenseSeeder');
         return 'Seeding successful.';
-    } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
+    } catch (\Throwable $e) {
+        return response()->setStatusCode(500)->setBody('Error: ' . $e->getMessage());
     }
 });

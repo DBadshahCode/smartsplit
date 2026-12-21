@@ -67,6 +67,7 @@ class ExpenseCalculatorService
 
         if ($this->db->transStatus() === false) {
             log_message('error', "ExpenseCalculatorService: transaction failed while persisting distribution for {$month}.");
+            throw new \RuntimeException("Failed to persist distribution for {$month}.");
         }
 
         return $dist;
@@ -211,9 +212,11 @@ class ExpenseCalculatorService
     {
         $expenseId = (int) $expense['id'];
 
-        $from = $this->toTimestamp($expense['from_date']);
-        $to = $this->toTimestamp($expense['to_date']);
-        $totalDays = (int) floor(($to - $from) / 86400) + 1;
+        $fromDate = new \DateTimeImmutable(substr((string) $expense['from_date'], 0, 10));
+        $toDate   = new \DateTimeImmutable(substr((string) $expense['to_date'], 0, 10));
+        $totalDays = $toDate >= $fromDate
+            ? (int) $fromDate->diff($toDate)->days + 1
+            : 0;
 
         if ($totalDays <= 0) {
             log_message('warning', "ExpenseCalculatorService: expense #{$expenseId} has zero/negative day range, skipped.");

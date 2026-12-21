@@ -87,6 +87,13 @@ class FinalDistribution extends BaseController
 
     public function generateDistribution(string $month)
     {
+        if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Invalid month format. Expected YYYY-MM.',
+            ])->setStatusCode(400);
+        }
+
         $result = $this->expenseCalculatorService->calculateFinalDistribution($month);
 
         return $this->response->setJSON(['status' => 'success', 'data' => $result]);
