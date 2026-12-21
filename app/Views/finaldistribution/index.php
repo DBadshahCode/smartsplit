@@ -428,7 +428,9 @@ $isAdmin = $currentUser['role'] === 'admin';
 
             showStatus('Calculating distribution for ' + fmtMonthLabel(month) + '\u2026', 'loading');
 
-            $.post('/finaldistribution/generateDistribution/' + month, function(res) {
+            $.post('/finaldistribution/generateDistribution/' + month, {
+                '<?= csrf_token() ?>': '<?= csrf_hash() ?>'
+            }, function(res) {
                 if (res.status === 'success') {
                     showStatus('Distribution generated successfully for ' + fmtMonthLabel(month) + '.', 'success');
                     loadDistribution(month);
