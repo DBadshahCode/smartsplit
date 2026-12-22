@@ -183,6 +183,72 @@ class ExpenseCalculatorService
     }
 
     /**
+     * Compute per-user shares for a single expense (shared by both distribution
+     * generation and Excel export so the two never drift).
+     *
+     * @param  int[]           $userIds
+     * @param  array<int, int> $absentMap [user_id => days_absent]
+     * @return array<int, float>          [user_id => share]
+     */
+    public function computeExpenseShares(
+        string $splitMethod,
+        float $amount,
+        array $userIds,
+        int $expenseId,
+        string $fromDateStr,
+        string $toDateStr,
+        array $absentMap = []
+    ): array {
+        if ($userIds === []) {
+            return [];
+        }
+
+        if ($splitMethod === 'equal') {
+            $share = $amount / count($userIds);
+            $shares = [];
+            foreach ($userIds as $uid) {
+                $shares[$uid] = $share;
+            }
+            return $shares;
+        }
+
+        if ($splitMethod === 'daysPresent') {
+            $fromDate = new \DateTimeImmutable(substr($fromDateStr, 0, 10));
+            $toDate   = new \DateTimeImmutable(substr($toDateStr, 0, 10));
+            $totalDays = $toDate >= $fromDate
+                ? (int) $fromDate->diff($toDate)->days + 1
+                : 0;
+
+            if ($totalDays <= 0) {
+                log_message('warning', "ExpenseCalculatorService: expense #{$expenseId} has zero/negative day range, skipped.");
+                return [];
+            }
+
+            $presentDays = [];
+            $sumPresentDays = 0;
+            foreach ($userIds as $uid) {
+                $days = max(0, $totalDays - ($absentMap[$uid] ?? 0));
+                $presentDays[$uid] = $days;
+                $sumPresentDays += $days;
+            }
+
+            if ($sumPresentDays <= 0) {
+                log_message('warning', "ExpenseCalculatorService: expense #{$expenseId} — all involved users have 0 present days, share not distributed.");
+                return [];
+            }
+
+            $shares = [];
+            foreach ($presentDays as $uid => $days) {
+                $shares[$uid] = ($days / $sumPresentDays) * $amount;
+            }
+            return $shares;
+        }
+
+        log_message('warning', "ExpenseCalculatorService: expense #{$expenseId} uses unimplemented split_method '{$splitMethod}', skipped.");
+        return [];
+    }
+
+    /**
      * Split an expense amount equally among involved users.
      *
      * @param array<int, array{expenses_amount: float, advance: float}> $dist

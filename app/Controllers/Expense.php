@@ -312,8 +312,15 @@ class Expense extends BaseController
     private function validateExpenseInput(array $data): ?string
     {
         $typeId = (int) ($data['expense_type_id'] ?? 0);
-        if ($typeId <= 0) {
+        if ($typeId <= 0 || $this->expenseTypeModel->find($typeId) === null) {
             return 'A valid expense type is required.';
+        }
+
+        if (! empty($data['paid_by'])) {
+            $paidById = (int) $data['paid_by'];
+            if ($paidById <= 0 || $this->userModel->find($paidById) === null) {
+                return 'The selected payer does not exist.';
+            }
         }
 
         $amount = $data['amount'] ?? null;

@@ -31,6 +31,10 @@ class ExpenseType extends BaseController
 
     public function addExpenseType()
     {
+        if (($this->currentUser['role'] ?? '') !== 'admin') {
+            return $this->forbidden('Admin privileges required to add expense types.');
+        }
+
         $data = $this->request->getPost([
             'name',
             'description',
@@ -56,13 +60,27 @@ class ExpenseType extends BaseController
 
     public function deleteExpenseType(int $id)
     {
+        if (($this->currentUser['role'] ?? '') !== 'admin') {
+            return $this->forbidden('Admin privileges required to delete expense types.');
+        }
+
+        if ($this->expenseTypeModel->find($id) === null) {
+            return $this->notFound('Expense type not found.');
+        }
+
+        $inUse = db_connect()->table('expenses')
+            ->where('expense_type_id', $id)
+            ->countAllResults();
+
+        if ($inUse > 0) {
+            return $this->jsonError(
+                'Cannot delete this expense type because it is used by existing expenses.',
+                409
+            );
+        }
+
         if (! $this->expenseTypeModel->delete($id)) {
-            return $this->response
-                ->setStatusCode(404)
-                ->setJSON([
-                    'status' => 'error',
-                    'message' => 'Expense type not found.',
-                ]);
+            return $this->serverError('Failed to delete expense type.');
         }
 
         return $this->response->setJSON([

@@ -153,14 +153,8 @@ class FinalDistribution extends BaseController
                 ob_end_clean();
             }
 
-            http_response_code(500);
-            header('Content-Type: application/json');
-            echo json_encode([
-                'error' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-            ]);
-            exit;
+            $this->serverError('Failed to export Excel file.')->send();
+            return;
         }
     }
 
@@ -308,40 +302,19 @@ class FinalDistribution extends BaseController
         string $toStr,
         array $absentMap
     ): array {
-        $involvedCount = count($involvedIds);
+        $rawShares = $this->expenseCalculatorService->computeExpenseShares(
+            $splitMethod,
+            $amount,
+            $involvedIds,
+            $expId,
+            $fromStr,
+            $toStr,
+            $absentMap
+        );
 
-        if ($splitMethod === 'daysPresent') {
-            // Dates are already plain strings — strtotime() is safe here.
-            $totalDays = (int) ((strtotime($toStr) - strtotime($fromStr)) / 86400) + 1;
-
-            $presentDays = [];
-            $totalPresent = 0;
-            foreach ($involvedIds as $uid) {
-                $absent = $absentMap[$uid] ?? 0;
-                $present = max(0, $totalDays - $absent);
-                $presentDays[$uid] = $present;
-                $totalPresent += $present;
-            }
-
-            $userShares = [];
-            foreach ($involvedIds as $uid) {
-                $userShares[$uid] = $totalPresent > 0
-                    ? round($amount * ($presentDays[$uid] / $totalPresent), 2)
-                    : 0.0;
-            }
-
-            return $userShares;
-        }
-
-        if ($splitMethod !== 'equal') {
-            // custom — not implemented; fall back to equal.
-            log_message('warning', "buildExpenseDetail: split_method '{$splitMethod}' on expense {$expId}, falling back to equal.");
-        }
-
-        $share = round($amount / $involvedCount, 2);
         $userShares = [];
-        foreach ($involvedIds as $uid) {
-            $userShares[$uid] = $share;
+        foreach ($rawShares as $uid => $share) {
+            $userShares[$uid] = round($share, 2);
         }
 
         return $userShares;

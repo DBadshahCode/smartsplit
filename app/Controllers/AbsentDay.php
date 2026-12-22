@@ -45,11 +45,7 @@ class AbsentDay extends BaseController
         $expense = $this->expenseModel->find($expenseId);
 
         if ($expense === null) {
-            return $this->response
-                ->setStatusCode(404)
-                ->setJSON([
-                    'error' => 'Expense not found.',
-                ]);
+            return $this->notFound('Expense not found.');
         }
 
         $fromDate = $this->normalizeDate($expense->from_date);
@@ -97,21 +93,13 @@ class AbsentDay extends BaseController
         $daysAbsent = (int) $this->request->getPost('days_absent');
 
         if ($expenseId <= 0 || $userId <= 0 || $daysAbsent < 0) {
-            return $this->response
-                ->setStatusCode(400)
-                ->setJSON([
-                    'error' => 'Invalid input.',
-                ]);
+            return $this->badRequest('Invalid input.');
         }
 
         $expense = $this->expenseModel->find($expenseId);
 
         if ($expense === null) {
-            return $this->response
-                ->setStatusCode(404)
-                ->setJSON([
-                    'error' => 'Expense not found.',
-                ]);
+            return $this->notFound('Expense not found.');
         }
 
         /**
@@ -120,11 +108,7 @@ class AbsentDay extends BaseController
          * actually involved in this expense.
          */
         if (!$this->expenseModel->hasInvolvedUser($expenseId, $userId)) {
-            return $this->response
-                ->setStatusCode(422)
-                ->setJSON([
-                    'error' => 'User is not involved in this expense.',
-                ]);
+            return $this->jsonError('User is not involved in this expense.', 422);
         }
 
         $fromDate = $this->normalizeDate($expense->from_date);
@@ -133,14 +117,13 @@ class AbsentDay extends BaseController
         $totalDays = $this->calculateDaysInclusive($fromDate, $toDate);
 
         if ($daysAbsent > $totalDays) {
-            return $this->response
-                ->setStatusCode(422)
-                ->setJSON([
-                    'error' => sprintf(
-                        'Days absent cannot exceed %d (total days in this expense period).',
-                        $totalDays
-                    ),
-                ]);
+            return $this->jsonError(
+                sprintf(
+                    'Days absent cannot exceed %d (total days in this expense period).',
+                    $totalDays
+                ),
+                422
+            );
         }
 
         $existing = $this->absentDayModel
@@ -193,11 +176,7 @@ class AbsentDay extends BaseController
         $record = $this->absentDayModel->find($id);
 
         if ($record === null) {
-            return $this->response
-                ->setStatusCode(404)
-                ->setJSON([
-                    'error' => 'Record not found.',
-                ]);
+            return $this->notFound('Record not found.');
         }
 
         $this->absentDayModel->delete($id);

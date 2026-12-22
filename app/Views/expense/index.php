@@ -643,8 +643,8 @@ $isAdmin = $currentUser['role'] === 'admin';
                         _expenseTable.reload();
                     },
                     error: function(xhr) {
-                        var msg = (xhr.responseJSON && xhr.responseJSON.error) ?
-                            xhr.responseJSON.error :
+                        var msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.error)) ?
+                            (xhr.responseJSON.message || xhr.responseJSON.error) :
                             'Failed to delete selected expenses.';
                         ssToast(msg, 'error');
                     }

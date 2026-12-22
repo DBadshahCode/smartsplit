@@ -49,9 +49,9 @@ class Expense extends Model
     protected $beforeDelete = [];
     protected $afterDelete = [];
 
-    public function getExpensesForAbsentDays()
+    public function getExpensesForAbsentDays(?string $month = null, ?int $limit = null)
     {
-        return $this->builder()
+        $builder = $this->builder()
             ->select([
                 'expenses.id',
                 'expenses.from_date',
@@ -64,10 +64,19 @@ class Expense extends Model
                 'expense_types.id = expenses.expense_type_id',
                 'left'
             )
-            ->where('expense_types.split_method', 'daysPresent')
-            ->orderBy('expenses.id', 'DESC')
-            ->get()
-            ->getResultArray();
+            ->where('expense_types.split_method', 'daysPresent');
+
+        if ($month !== null && $month !== '') {
+            $builder->where('expenses.billing_month', $month);
+        }
+
+        $builder->orderBy('expenses.id', 'DESC');
+
+        if ($limit !== null && $limit > 0) {
+            $builder->limit($limit);
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     /**
@@ -86,7 +95,7 @@ class Expense extends Model
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getExpenseList(): array
+    public function getExpenseList(?string $month = null, ?int $limit = null): array
     {
         $involvements = $this->db->table('expense_involvements ei')
             ->select([
@@ -98,7 +107,7 @@ class Expense extends Model
             ->groupBy('ei.expense_id')
             ->getCompiledSelect();
 
-        return $this->builder()
+        $builder = $this->builder()
             ->select([
                 'expenses.id',
                 'expenses.description',
@@ -126,10 +135,19 @@ class Expense extends Model
                 'inv.expense_id = expenses.id',
                 'left',
                 false
-            )
-            ->orderBy('expenses.id', 'DESC')
-            ->get()
-            ->getResultArray();
+            );
+
+        if ($month !== null && $month !== '') {
+            $builder->where('expenses.billing_month', $month);
+        }
+
+        $builder->orderBy('expenses.id', 'DESC');
+
+        if ($limit !== null && $limit > 0) {
+            $builder->limit($limit);
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     /**

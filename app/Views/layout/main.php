@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <title><?= $this->renderSection('title') ?> — SmartSplit</title>
 
     <!-- Tailwind CSS -->
@@ -71,6 +72,13 @@
 
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            }
+        });
+    </script>
 
     <!-- SS.Table (custom table component — replaces DataTables) -->
     <script src="<?= base_url('assets/js/ss-table.js') ?>?v=5"></script>

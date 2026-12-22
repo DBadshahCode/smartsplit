@@ -385,8 +385,8 @@ $isAdmin = $currentUser['role'] === 'admin';
             },
             error: function(xhr) {
                 btn.disabled = false;
-                const msg = xhr.responseJSON && xhr.responseJSON.error ?
-                    xhr.responseJSON.error :
+                const msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.error)) ?
+                    (xhr.responseJSON.message || xhr.responseJSON.error) :
                     'Failed to save. Please try again.';
                 ssToast(msg, 'error');
             }
