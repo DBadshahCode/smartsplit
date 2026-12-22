@@ -395,14 +395,14 @@ class ExpenseCalculatorService
      * ISO datetime string (e.g. "2026-03-01 00:00:00") that strtotime()
      * can parse.
      */
-    private function toTimestamp($date): int
-    {
-        if ($date === null) {
-            return 0;
-        }
+    // private function toTimestamp($date): int
+    // {
+    //     if ($date === null) {
+    //         return 0;
+    //     }
 
-        $ts = strtotime((string) $date);
+    //     $ts = strtotime((string) $date);
 
-        return $ts !== false ? $ts : 0;
-    }
+    //     return $ts !== false ? $ts : 0;
+    // }
 }
