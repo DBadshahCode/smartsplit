@@ -74,7 +74,7 @@ class ExpenseTypeSeeder extends Seeder
             ],
         ];
 
-        // Insert the admin user into your users table
+        // Insert the expense types into your expense_types table
         $this->db->table('expense_types')->insertBatch($data);
     }
 }

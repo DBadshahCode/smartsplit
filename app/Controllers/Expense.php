@@ -74,6 +74,16 @@ class Expense extends BaseController
             );
         }
 
+        $existingUsersCount = $this->userModel
+            ->whereIn('id', $involvedUserIds)
+            ->countAllResults();
+
+        if ($existingUsersCount !== count($involvedUserIds)) {
+            return $this->badRequest(
+                'One or more selected roommates do not exist.'
+            );
+        }
+
         $expenseData = $this->getExpenseData($data);
 
         // Non-blocking duplicate detection (same type, amount, and billing month).
@@ -268,6 +278,16 @@ class Expense extends BaseController
             );
         }
 
+        $existingUsersCount = $this->userModel
+            ->whereIn('id', $involvedUserIds)
+            ->countAllResults();
+
+        if ($existingUsersCount !== count($involvedUserIds)) {
+            return $this->badRequest(
+                'One or more selected roommates do not exist.'
+            );
+        }
+
         $expenseData = $this->getExpenseData($data);
 
         $this->db->transStart();
@@ -279,6 +299,12 @@ class Expense extends BaseController
 
         $this->expenseInvolvementModel
             ->where('expense_id', $id)
+            ->delete();
+
+        // Remove orphaned absent_days rows for users no longer involved in this expense.
+        $this->absentDayModel
+            ->where('expense_id', $id)
+            ->whereNotIn('user_id', $involvedUserIds)
             ->delete();
 
         $this->insertInvolvements(

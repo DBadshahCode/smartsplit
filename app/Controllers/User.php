@@ -107,6 +107,30 @@ class User extends BaseController
             ])->setStatusCode(403);
         }
 
+        // Prevent unhandled FK constraint errors (HTTP 500) and orphaned references.
+        $db = db_connect();
+        $refs = [];
+
+        if ($db->table('expenses')->where('paid_by', $id)->countAllResults() > 0) {
+            $refs[] = 'expenses (payer)';
+        }
+        if ($db->table('expense_involvements')->where('user_id', $id)->countAllResults() > 0) {
+            $refs[] = 'expense involvements';
+        }
+        if ($db->table('absent_days')->where('user_id', $id)->countAllResults() > 0) {
+            $refs[] = 'absent days';
+        }
+        if ($db->table('final_distributions')->where('user_id', $id)->countAllResults() > 0) {
+            $refs[] = 'final distributions';
+        }
+
+        if ($refs !== []) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Cannot delete this user because they are referenced in: ' . implode(', ', $refs) . '.',
+            ])->setStatusCode(409);
+        }
+
         $this->userModel->delete($id);
 
         return $this->response->setJSON(['status' => 'deleted']);
