@@ -18,21 +18,25 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?= $this->section('content') ?>
 
-<!-- ── Page header ─────────────────────────────────────────────── -->
-<div class="page-header">
+<!-- ── Hero Header ─────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">Generate and view the monthly expense split for each member</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+            <span>Monthly Settlements</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= $pageTitle ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">Generate, review, export, and share the monthly expense split</p>
     </div>
 </div>
 
-<!-- ── Generate panel ─────────────────────────────────────────── -->
-<div class="ss-card mb-6">
-    <div class="ss-card-body" style="padding:20px 24px;">
-        <div class="flex flex-wrap items-end gap-4">
+<!-- ── Settlement Control Bar ─────────────────────────────────── -->
+<div class="ss-card border-t-2 border-t-brand-500 mb-6">
+    <div class="ss-card-body p-5 sm:px-6">
+        <div class="flex flex-wrap items-end gap-3.5">
 
             <!-- Month picker -->
-            <div class="flex-1" style="min-width:200px;">
+            <div class="flex-1 min-w-[200px]">
                 <label class="ss-label" for="month-input">Select Month</label>
                 <div class="field-icon-wrap">
                     <i data-lucide="calendar" class="field-icon"></i>
@@ -46,6 +50,20 @@ $isAdmin = $currentUser['role'] === 'admin';
                 class="ss-btn ss-btn-ghost whitespace-nowrap">
                 <i data-lucide="eye" class="w-[15px] h-[15px]"></i>
                 View
+            </button>
+
+            <!-- Copy summary button -->
+            <button id="copySummaryBtn" onclick="copyDistributionSummary()"
+                class="ss-btn ss-btn-ghost whitespace-nowrap hidden">
+                <i data-lucide="copy" class="w-[15px] h-[15px]"></i>
+                Copy Summary
+            </button>
+
+            <!-- WhatsApp share button -->
+            <button id="whatsappShareBtn" onclick="shareDistributionWhatsApp()"
+                class="ss-btn ss-btn-success whitespace-nowrap hidden">
+                <i data-lucide="share-2" class="w-[15px] h-[15px]"></i>
+                WhatsApp
             </button>
 
             <!-- Generate button — admin only -->
@@ -65,11 +83,11 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <!-- ── Summary stat cards ──────────────────────────────────────── -->
 <div id="summary-cards" class="hidden mb-6">
-    <div class="grid gap-3.5" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
 
-        <div class="ss-card stat-card" style="padding:16px 18px;">
-            <span class="stat-card-label" style="margin-bottom:10px;display:block;">Expenses</span>
-            <div id="sum-expenses" class="stat-value font-mono" style="font-size:22px;">—</div>
+        <div class="ss-card stat-card border-t-2 border-t-brand-500 p-[16px_18px]">
+            <span class="stat-card-label mb-2.5 block">Expenses</span>
+            <div id="sum-expenses" class="stat-value font-mono tabular-nums text-[22px]">—</div>
             <div class="stat-caption">Across all members</div>
         </div>
 
@@ -249,9 +267,16 @@ $isAdmin = $currentUser['role'] === 'admin';
         badge.classList.remove('hidden');
         badgeTxt.textContent = monthLabel;
 
+        var copyBtn = document.getElementById('copySummaryBtn');
+        var waBtn = document.getElementById('whatsappShareBtn');
+        window._lastDistRecords = records;
+        window._lastDistMonth = monthLabel;
+
         if (records.length === 0) {
             cards.classList.add('hidden');
             genAtEl.classList.add('hidden');
+            if (copyBtn) copyBtn.classList.add('hidden');
+            if (waBtn) waBtn.classList.add('hidden');
             subtitle.textContent = 'No records found for ' + monthLabel;
             tbody.innerHTML = '<tr>' +
                 '<td colspan="5" class="py-14 px-4 text-center">' +
@@ -293,6 +318,9 @@ $isAdmin = $currentUser['role'] === 'admin';
         document.getElementById('sum-due').textContent = fmt(sumDue);
         document.getElementById('sum-members').textContent = records.length;
         cards.classList.remove('hidden');
+        if (copyBtn) copyBtn.classList.remove('hidden');
+        if (waBtn) waBtn.classList.remove('hidden');
+        renderSettlementFlow(records);
 
         subtitle.textContent = records.length + ' member' + (records.length !== 1 ? 's' : '') + ' · ' + monthLabel;
 
@@ -407,6 +435,111 @@ $isAdmin = $currentUser['role'] === 'admin';
                 '<td colspan="5" class="py-10 px-4 text-center text-red-500 text-[13px]">' +
                 'Failed to load data.</td></tr>';
         });
+    }
+
+    // ── Simplified "Who Pays Whom" settlement flow ────────────────
+    function renderSettlementFlow(records) {
+        var host = document.getElementById('settlement-flow-card');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'settlement-flow-card';
+            host.className = 'ss-card border-t-2 border-t-brand-500 mb-6';
+            var summary = document.getElementById('summary-cards');
+            if (summary && summary.parentNode) {
+                summary.parentNode.insertBefore(host, summary.nextSibling);
+            }
+        }
+
+        var debtors = [];
+        var creditors = [];
+        records.forEach(function(r) {
+            var bal = Math.round(parseFloat(r.final_amount || 0));
+            if (bal > 0) debtors.push({ name: r.name, amt: bal });
+            else if (bal < 0) creditors.push({ name: r.name, amt: Math.abs(bal) });
+        });
+
+        var transfers = [];
+        var i = 0, j = 0;
+        while (i < debtors.length && j < creditors.length) {
+            var pay = Math.min(debtors[i].amt, creditors[j].amt);
+            if (pay > 0) {
+                transfers.push({ from: debtors[i].name, to: creditors[j].name, amt: pay });
+            }
+            debtors[i].amt -= pay;
+            creditors[j].amt -= pay;
+            if (debtors[i].amt === 0) i++;
+            if (creditors[j].amt === 0) j++;
+        }
+
+        if (transfers.length === 0) {
+            host.innerHTML = '<div class="ss-card-body p-5 flex items-center gap-2.5 text-sm font-semibold text-emerald-700">' +
+                '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Everyone is completely settled!</div>';
+            lucide.createIcons({ nodes: [host] });
+            return;
+        }
+
+        var rows = transfers.map(function(t) {
+            return '<div class="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl bg-surface-50 border border-surface-200">' +
+                '<span class="font-semibold text-sm text-surface-900">' + window.escHtml(t.from) + '</span>' +
+                '<span class="inline-flex items-center gap-2 text-xs font-bold font-mono tabular-nums text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1 rounded-full">' +
+                '&#8594; ' + fmt(t.amt) + ' &#8594;</span>' +
+                '<span class="font-semibold text-sm text-emerald-700">' + window.escHtml(t.to) + '</span>' +
+                '</div>';
+        }).join('');
+
+        host.innerHTML = '<div class="ss-card-header flex items-center justify-between">' +
+            '<div><h2 class="text-[15px] font-bold text-surface-900 m-0">Who Pays Whom</h2>' +
+            '<p class="text-[13px] text-surface-400 mt-0.5 mb-0">' + transfers.length + ' simplified transfer' + (transfers.length !== 1 ? 's' : '') + ' to settle everyone</p></div></div>' +
+            '<div class="ss-card-body p-5 grid grid-cols-1 md:grid-cols-2 gap-3">' + rows + '</div>';
+    }
+
+    // ── Copy / WhatsApp shareable summary ─────────────────────────
+    function buildDistributionSummaryText() {
+        var records = window._lastDistRecords || [];
+        if (records.length === 0) {
+            return null;
+        }
+
+        var lines = ['SmartSplit Summary — ' + (window._lastDistMonth || '')];
+        lines.push('');
+
+        records.forEach(function(r) {
+            var final = parseFloat(r.final_amount || 0);
+            var status = final > 0
+                ? 'Owes ' + fmt(final)
+                : (final < 0 ? 'Gets back ' + fmt(Math.abs(final)) : 'Settled');
+            lines.push('• ' + r.name + ': ' + status);
+        });
+
+        return lines.join('\n');
+    }
+
+    function copyDistributionSummary() {
+        var text = buildDistributionSummaryText();
+        if (!text) {
+            showStatus('No distribution data to copy.', 'error');
+            return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                showStatus('Summary copied to clipboard — ready to paste into chat!', 'success');
+            }).catch(function() {
+                showStatus('Could not copy summary. Please copy manually.', 'error');
+            });
+        } else {
+            showStatus('Clipboard not available in this browser.', 'error');
+        }
+    }
+
+    function shareDistributionWhatsApp() {
+        var text = buildDistributionSummaryText();
+        if (!text) {
+            showStatus('No distribution data to share.', 'error');
+            return;
+        }
+
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
     }
 
     // ── Generate distribution (admin only) ──────────────────────────

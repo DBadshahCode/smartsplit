@@ -10,13 +10,17 @@
 
 <?= $this->section('content') ?>
 
-<!-- ── Page header ─────────────────────────────────────────────── -->
-<div class="page-header">
+<!-- ── Hero Header ─────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">Define how each expense category is split between roommates</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+            <span>Categories &amp; Rules</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= $pageTitle ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">Define how each expense category is split between roommates</p>
     </div>
-    <button onclick="openAddModal()" class="ss-btn ss-btn-primary">
+    <button onclick="openAddModal()" class="ss-btn ss-btn-primary whitespace-nowrap">
         <i data-lucide="plus" class="w-4 h-4"></i>
         Add Type
     </button>
@@ -26,19 +30,19 @@
 <div class="flex flex-wrap gap-2.5 mb-6">
 
     <div class="legend-pill">
-        <div class="legend-dot" style="background:#5c6af0;"></div>
+        <div class="legend-dot bg-brand-500"></div>
         <span class="legend-label">Equal</span>
         <span class="legend-desc">— split evenly among all involved</span>
     </div>
 
     <div class="legend-pill">
-        <div class="legend-dot" style="background:#f59e0b;"></div>
+        <div class="legend-dot bg-amber-500"></div>
         <span class="legend-label">Days Present</span>
         <span class="legend-desc">— proportional to attendance</span>
     </div>
 
     <div class="legend-pill">
-        <div class="legend-dot" style="background:#94a3b8;"></div>
+        <div class="legend-dot bg-surface-400"></div>
         <span class="legend-label">Custom</span>
         <span class="legend-desc">— admin-defined distribution</span>
     </div>
@@ -46,7 +50,7 @@
 </div>
 
 <!-- ── Expense types table card ────────────────────────────────── -->
-<div class="ss-card">
+<div class="ss-card border-t-2 border-t-brand-500">
     <div class="ss-card-header flex items-center justify-between flex-wrap gap-3">
         <div>
             <h2 class="text-[15px] font-bold text-surface-900 m-0">All Expense Types</h2>
@@ -56,7 +60,7 @@
         </div>
     </div>
 
-    <div class="ss-table-wrap" style="border:none;border-radius:0;">
+    <div class="ss-table-wrap border-0 rounded-none">
         <table class="w-full border-collapse" style="min-width:520px;">
             <thead>
                 <tr class="bg-surface-50">
@@ -90,8 +94,8 @@
 <div id="add-type-modal" class="modal-panel modal-shell" style="z-index:101;max-width:480px;">
     <div class="modal-header">
         <div class="modal-header-info">
-            <div class="modal-header-icon bg-indigo-100">
-                <i data-lucide="tag" class="w-4 h-4 text-indigo-700"></i>
+            <div class="modal-header-icon bg-brand-50">
+                <i data-lucide="tag" class="w-4 h-4 text-brand-700"></i>
             </div>
             <div>
                 <h3 class="modal-header-title">Add Expense Type</h3>
@@ -139,8 +143,8 @@
                 <div class="grid grid-cols-3 gap-2" id="split-selector">
 
                     <label id="opt-equal" class="split-option" onclick="selectSplit('equal')">
-                        <div class="split-option-icon bg-indigo-100">
-                            <i data-lucide="users" class="w-[14px] h-[14px] text-indigo-700"></i>
+                        <div class="split-option-icon bg-brand-50">
+                            <i data-lucide="users" class="w-[14px] h-[14px] text-brand-700"></i>
                         </div>
                         <span class="split-option-label">Equal</span>
                         <span class="split-option-hint">Split evenly</span>

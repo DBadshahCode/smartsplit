@@ -20,25 +20,29 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?= $this->section('content') ?>
 
-<!-- ── Page header ────────────────────────────────────────────────────────── -->
-<div class="page-header">
+<!-- ── Hero Header ────────────────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= esc($pageTitle) ?></h1>
-        <p class="page-subtitle">Track per-expense absences used in days-present splits</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="calendar-x" class="w-3.5 h-3.5"></i>
+            <span>Attendance Tracking</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= esc($pageTitle) ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">Track per-expense absences used in days-present splits</p>
     </div>
 </div>
 
 <!-- ── Main card ────────────────────────────────────────────────────────── -->
-<div class="ss-card">
+<div class="ss-card border-t-2 border-t-brand-500">
 
     <!-- Toolbar -->
     <div class="ss-card-header flex items-center gap-3 flex-wrap">
         <i data-lucide="calendar-search" class="w-[15px] h-[15px] text-surface-400 flex-shrink-0"></i>
-        <select id="expensePicker" class="ss-input flex-1" style="min-width:200px;max-width:480px;"
+        <select id="expensePicker" class="ss-input flex-1 min-w-[200px] max-w-[480px]"
             onchange="loadAbsentDay()">
             <option value="">— Select an expense —</option>
         </select>
-        <span id="loadingSpinner" class="hidden items-center gap-[5px] text-[0.82rem]" style="color:#5c6af0;">
+        <span id="loadingSpinner" class="hidden items-center gap-[5px] text-[0.82rem] text-brand-500">
             <i data-lucide="loader-2" class="w-[13px] h-[13px]"></i> Loading…
         </span>
     </div>
@@ -55,7 +59,7 @@ $isAdmin = $currentUser['role'] === 'admin';
         </div>
         <div>
             <p class="info-label">Total Days</p>
-            <p id="infoTotalDays" class="info-value" style="color:#5c6af0;"></p>
+            <p id="infoTotalDays" class="info-value text-brand-500"></p>
         </div>
         <div>
             <p class="info-label">Amount</p>
@@ -101,8 +105,8 @@ $isAdmin = $currentUser['role'] === 'admin';
     <!-- Modal header -->
     <div class="modal-header items-start">
         <div class="modal-header-info items-start">
-            <div class="modal-header-icon bg-violet-100" style="width:40px;height:40px;">
-                <i data-lucide="calendar-x" class="w-[18px] h-[18px] text-violet-600"></i>
+            <div class="modal-header-icon bg-brand-50" style="width:40px;height:40px;">
+                <i data-lucide="calendar-x" class="w-[18px] h-[18px] text-brand-600"></i>
             </div>
             <div class="flex-1 min-w-0">
                 <h3 class="modal-header-title">Edit Absent Days</h3>

@@ -20,24 +20,29 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?php $this->section('content'); ?>
 
-<div class="page-header">
+<!-- ── Hero Header ─────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">View and update your account details</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="user-circle" class="w-3.5 h-3.5"></i>
+            <span>Account Settings</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= $pageTitle ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">View your monthly share and manage your account security</p>
     </div>
 </div>
 
-<div class="flex flex-col gap-5" style="max-width:640px;">
+<div class="flex flex-col gap-5 max-w-[680px]">
 
     <!-- ── Monthly share card ──────────────────────────────── -->
-    <div class="ss-card" id="share-card">
+    <div class="ss-card border-t-2 border-t-brand-500" id="share-card">
         <div class="ss-card-body">
 
             <!-- Header row: title + month picker -->
             <div class="flex items-center justify-between gap-4 flex-wrap mb-5">
                 <div class="flex items-center gap-2">
-                    <div class="stat-icon-box bg-indigo-100">
-                        <i data-lucide="bar-chart-2" class="w-[15px] h-[15px] text-indigo-700"></i>
+                    <div class="stat-icon-box bg-brand-50">
+                        <i data-lucide="bar-chart-2" class="w-[15px] h-[15px] text-brand-700"></i>
                     </div>
                     <div>
                         <div class="text-[15px] font-bold text-surface-900">My Monthly Share</div>
@@ -83,7 +88,7 @@ $isAdmin = $currentUser['role'] === 'admin';
                     </span>
                     <!-- Role badge -->
                     <?php if ($isAdmin): ?>
-                        <span class="ss-badge bg-violet-100 text-violet-600 uppercase tracking-wide">Admin</span>
+                        <span class="ss-badge bg-brand-100 text-brand-700 uppercase tracking-wide">Admin</span>
                     <?php else: ?>
                         <span class="ss-badge bg-surface-100 text-surface-600 uppercase tracking-wide">Member</span>
                     <?php endif; ?>
@@ -435,7 +440,7 @@ $isAdmin = $currentUser['role'] === 'admin';
 
             if (!data) {
                 result.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0;">' +
-                    '<div style="width:40px;height:40px;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;">' +
+                    '<div class="w-10 h-10 rounded-[10px] bg-surface-50 flex items-center justify-center">' +
                     '<i data-lucide="inbox" style="width:18px;height:18px;color:#e2e8f0;"></i>' +
                     '</div>' +
                     '<span style="font-size:13px;font-weight:500;color:#94a3b8;">No distribution for ' + monthLabel + '</span>' +
@@ -445,35 +450,31 @@ $isAdmin = $currentUser['role'] === 'admin';
             }
 
             var final = parseFloat(data.final_amount || 0);
-            var badgeBg, badgeFg, badgeIcon, badgeLabel;
+            var badgeClass, badgeIcon, badgeLabel;
 
             if (final > 0.005) {
-                badgeBg = '#fee2e2';
-                badgeFg = '#dc2626';
+                badgeClass = 'ss-badge ss-badge-red';
                 badgeIcon = 'arrow-up-right';
                 badgeLabel = 'Due';
             } else if (final < -0.005) {
-                badgeBg = '#dcfce7';
-                badgeFg = '#15803d';
+                badgeClass = 'ss-badge ss-badge-green';
                 badgeIcon = 'arrow-down-left';
                 badgeLabel = 'Credit';
             } else {
-                badgeBg = '#f1f5f9';
-                badgeFg = '#64748b';
+                badgeClass = 'ss-badge bg-surface-100 text-surface-600';
                 badgeIcon = 'check';
                 badgeLabel = 'Settled';
             }
 
-            result.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px;">' +
-                '<div style="font-size:32px;font-weight:700;color:#0f172a;font-family:\'JetBrains Mono\',monospace;letter-spacing:-0.02em;">' +
+            result.innerHTML = '<div class="flex flex-col items-center gap-1.5 py-2">' +
+                '<div class="text-[32px] font-bold text-surface-900 font-mono tabular-nums tracking-[-0.02em]">' +
                 window.fmtMoney(Math.abs(final)) +
                 '</div>' +
-                '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 14px;border-radius:999px;' +
-                'font-size:12px;font-weight:700;background:' + badgeBg + ';color:' + badgeFg + ';">' +
-                '<i data-lucide="' + badgeIcon + '" style="width:12px;height:12px;"></i>' +
+                '<span class="' + badgeClass + ' gap-1.5 px-3.5 py-1 text-xs font-bold">' +
+                '<i data-lucide="' + badgeIcon + '" class="w-3 h-3"></i>' +
                 badgeLabel +
                 '</span>' +
-                '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + monthLabel + '</div>' +
+                '<div class="text-xs text-surface-400 mt-0.5">' + monthLabel + '</div>' +
                 '</div>';
             lucide.createIcons();
 
@@ -494,7 +495,7 @@ $isAdmin = $currentUser['role'] === 'admin';
             input.value = '';
             document.getElementById('share-result').innerHTML =
                 '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0;">' +
-                '<div style="width:40px;height:40px;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;">' +
+                '<div class="w-10 h-10 rounded-[10px] bg-surface-50 flex items-center justify-center">' +
                 '<i data-lucide="inbox" style="width:18px;height:18px;color:#e2e8f0;"></i>' +
                 '</div>' +
                 '<span style="font-size:13px;font-weight:500;color:#94a3b8;">No distribution records yet</span>' +

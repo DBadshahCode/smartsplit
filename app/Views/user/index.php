@@ -19,14 +19,18 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?= $this->section('content') ?>
 
-<!-- ── Page header ─────────────────────────────────────────────── -->
-<div class="page-header">
+<!-- ── Hero Header ─────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">Manage roommates and their access roles</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            <span>Members &amp; Access</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= $pageTitle ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">Manage roommates, roles, passwords, and recovery codes</p>
     </div>
     <?php if ($isAdmin): ?>
-        <button onclick="openAddModal()" class="ss-btn ss-btn-primary">
+        <button onclick="openAddModal()" class="ss-btn ss-btn-primary whitespace-nowrap">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             Add User
         </button>
@@ -34,7 +38,7 @@ $isAdmin = $currentUser['role'] === 'admin';
 </div>
 
 <!-- ── Users table card ────────────────────────────────────────── -->
-<div class="ss-card">
+<div class="ss-card border-t-2 border-t-brand-500">
     <div class="ss-card-header flex items-center justify-between flex-wrap gap-3">
         <div>
             <h2 class="text-[15px] font-bold text-surface-900 m-0">All Users</h2>
@@ -44,7 +48,7 @@ $isAdmin = $currentUser['role'] === 'admin';
         </div>
     </div>
 
-    <div class="ss-table-wrap" style="border:none;border-radius:0;">
+    <div class="ss-table-wrap border-0 rounded-none">
         <table id="usersTable" class="w-full border-collapse" style="min-width:500px;">
             <thead>
                 <tr class="bg-surface-50">
@@ -81,8 +85,8 @@ $isAdmin = $currentUser['role'] === 'admin';
     <div id="add-user-modal" class="modal-panel modal-shell" style="z-index:101;max-width:460px;">
         <div class="modal-header">
             <div class="modal-header-info">
-                <div class="modal-header-icon bg-violet-100">
-                    <i data-lucide="user-plus" class="w-4 h-4 text-violet-600"></i>
+                <div class="modal-header-icon bg-brand-50">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
                 </div>
                 <div>
                     <h3 class="modal-header-title">Add New User</h3>
@@ -280,7 +284,7 @@ $isAdmin = $currentUser['role'] === 'admin';
 
     // ══════════════════════════════════════════════════════════════
     // loadUsers() — row template. Role badge reuses .ss-badge +
-    // Tailwind color utilities (bg-violet-100/text-violet-600 for
+    // Tailwind color utilities (bg-brand-100/text-brand-700 for
     // Admin, bg-surface-100/text-surface-600 for User — both exact
     // hex matches to the originals). Action buttons reuse
     // .row-action-btn plus a color modifier each. Row hover's
@@ -315,7 +319,7 @@ $isAdmin = $currentUser['role'] === 'admin';
             tbody.innerHTML = users.map(function(u) {
                 const [bg, fg] = avatarColor(u.name);
                 const isAdminRole = u.role === 'admin';
-                const roleBadgeClass = isAdminRole ? 'bg-violet-100 text-violet-600' : 'bg-surface-100 text-surface-600';
+                const roleBadgeClass = isAdminRole ? 'bg-brand-100 text-brand-700' : 'bg-surface-100 text-surface-600';
                 const badgeTxt = isAdminRole ? 'Admin' : 'User';
                 // Escaped once, reused everywhere this name/email is interpolated
                 // below — including inside data-name="..." attributes, since an

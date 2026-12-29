@@ -4,26 +4,56 @@
 
 <?= $this->section('content') ?>
 
-<div class="relative w-full min-h-screen flex items-center justify-center overflow-hidden px-4 py-6 bg-surface-50">
+<div class="relative w-full min-h-screen flex items-center justify-center px-4 py-8 bg-surface-100">
 
-    <!-- Decorative background blobs — kept as inline style; a one-off
-         radial-gradient like this isn't worth fighting Tailwind's
-         arbitrary-value syntax for, and it's used nowhere else. -->
-    <div style="position:absolute;top:-120px;left:-120px;width:400px;height:400px;border-radius:50%;pointer-events:none;
-                background:radial-gradient(circle, rgba(92,106,240,0.12) 0%, transparent 70%);"></div>
-    <div style="position:absolute;bottom:-80px;right:-80px;width:320px;height:320px;border-radius:50%;pointer-events:none;
-                background:radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%);"></div>
+    <!-- Split Card -->
+    <div class="bg-white border border-surface-200 rounded-[20px] shadow-[0_8px_36px_rgba(15,23,42,.08)] w-full max-w-[820px] overflow-hidden grid grid-cols-1 md:grid-cols-[1fr_1.15fr]">
 
-    <!-- Card -->
-    <div class="bg-white border border-surface-200 rounded-[20px] shadow-[0_4px_32px_rgba(0,0,0,.08)] w-full max-w-[420px] py-10 px-9 relative z-[1]">
+        <!-- Left brand panel (desktop) -->
+        <div class="hidden md:flex flex-col justify-between bg-brand-950 text-white p-9">
+            <div>
+                <img src="<?= base_url('/assets/smartsplit-dark.svg') ?>" alt="SmartSplit Logo"
+                    class="w-[180px] h-auto mb-8">
+                <h2 class="text-[22px] font-bold leading-snug tracking-[-0.02em] mb-3">
+                    Shared expenses, settled without the stress.
+                </h2>
+                <p class="text-sm text-brand-200 leading-relaxed m-0">
+                    Track household bills, split by days present or equally, and share monthly settlements in one click.
+                </p>
+            </div>
 
-        <!-- Logo + heading -->
-        <div class="text-center mb-8">
-            <img src="<?= base_url('/assets/smartsplit-horizontal.svg') ?>" alt="SmartSplit Logo"
-                class="w-[350px] h-12 mb-4 mx-auto">
-            <h1 class="text-[22px] font-bold text-surface-900 tracking-[-0.02em] mb-1.5">Welcome back</h1>
-            <p class="text-sm text-surface-500 m-0">Sign in to your SmartSplit account</p>
+            <div class="flex flex-col gap-3.5 pt-8 border-t border-white/10">
+                <div class="flex items-center gap-3 text-[13px] text-brand-100">
+                    <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="split" class="w-4 h-4 text-brand-300"></i>
+                    </div>
+                    <span>Equal &amp; days-present splitting</span>
+                </div>
+                <div class="flex items-center gap-3 text-[13px] text-brand-100">
+                    <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-brand-300"></i>
+                    </div>
+                    <span>Formatted Excel reports</span>
+                </div>
+                <div class="flex items-center gap-3 text-[13px] text-brand-100">
+                    <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="share-2" class="w-4 h-4 text-brand-300"></i>
+                    </div>
+                    <span>Instant WhatsApp settlement summaries</span>
+                </div>
+            </div>
         </div>
+
+        <!-- Right form panel -->
+        <div class="py-10 px-8 sm:px-10 flex flex-col justify-center">
+
+            <!-- Logo (mobile only) + heading -->
+            <div class="text-center md:text-left mb-7">
+                <img src="<?= base_url('/assets/smartsplit-horizontal.svg') ?>" alt="SmartSplit Logo"
+                    class="w-full max-w-[220px] h-auto mb-5 mx-auto md:hidden">
+                <h1 class="text-[24px] font-bold text-surface-900 tracking-[-0.02em] mb-1.5">Welcome back</h1>
+                <p class="text-sm text-surface-500 m-0">Sign in to your SmartSplit account</p>
+            </div>
 
         <!-- Flash messages -->
         <?php if (session()->getFlashdata('error')): ?>
@@ -84,10 +114,11 @@
         </form>
 
         <!-- Footer note -->
-        <p class="text-center text-xs text-surface-400 mt-6 m-0">
+        <p class="text-center md:text-left text-xs text-surface-400 mt-6 m-0">
             SmartSplit &copy; <?= date('Y') ?> &mdash; Expense sharing made simple
         </p>
 
+        </div>
     </div>
 </div>
 

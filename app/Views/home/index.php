@@ -18,46 +18,59 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?= $this->section('content') ?>
 
-<!-- Page header -->
-<div class="page-header">
+<!-- Welcome Hero Banner -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 sm:p-7 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 shadow-[0_8px_28px_rgba(26,27,75,.18)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-3">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span><?= date('F Y') ?></span>
+        </div>
+        <h1 class="text-[24px] sm:text-[28px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white">
             Good <?php
                     $h = (int) date('H');
                     echo $h < 12 ? 'morning' : ($h < 17 ? 'afternoon' : 'evening');
-                    ?>, <?= esc($currentUser['name']) ?> 👋
+                    ?>, <?= esc($currentUser['name']) ?>
+        </h1>
+        <p class="text-sm text-brand-200 mt-1.5 mb-0">
+            Here's a quick snapshot of your shared expenses and monthly settlements.
         </p>
     </div>
-    <a href="<?= base_url('/finaldistribution') ?>" class="ss-btn ss-btn-primary no-underline">
-        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-        <span>View Distribution</span>
-    </a>
+    <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="<?= base_url('/expense') ?>" class="ss-btn ss-btn-primary no-underline whitespace-nowrap">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Expense</span>
+        </a>
+        <a href="<?= base_url('/finaldistribution') ?>"
+            class="ss-btn no-underline whitespace-nowrap bg-white/10 text-white hover:bg-white/20">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+            <span>Distribution</span>
+        </a>
+    </div>
 </div>
 
 <!-- Stat cards -->
-<div id="dash-stats-grid" class="grid gap-4 mb-7" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+<div id="dash-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
 
-    <div class="ss-card stat-card">
+    <div class="ss-card stat-card border-t-2 border-t-brand-500">
         <div class="stat-card-head">
             <span class="stat-card-label">Total Expenses</span>
-            <div class="stat-icon-box bg-pink-100">
-                <i data-lucide="receipt" class="w-4 h-4 text-pink-700"></i>
+            <div class="stat-icon-box bg-brand-50">
+                <i data-lucide="receipt" class="w-4 h-4 text-brand-600"></i>
             </div>
         </div>
-        <div class="stat-value" id="stat-expenses">—</div>
+        <div class="stat-value font-mono tabular-nums" id="stat-expenses">—</div>
         <div class="stat-caption">All recorded expenses</div>
     </div>
 
     <!-- This Month Expenses count — filtered by billing_month -->
-    <div class="ss-card stat-card">
+    <div class="ss-card stat-card border-t-2 border-t-brand-400">
         <div class="stat-card-head">
             <span class="stat-card-label">This Month's Expenses</span>
-            <div class="stat-icon-box bg-indigo-100">
-                <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-700"></i>
+            <div class="stat-icon-box bg-brand-50">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-brand-600"></i>
             </div>
         </div>
-        <div class="stat-value" id="stat-month-count">—</div>
+        <div class="stat-value font-mono tabular-nums" id="stat-month-count">—</div>
         <div class="stat-caption">Billing month: <span id="stat-month-label"><?= date('M Y') ?></span></div>
     </div>
 
@@ -65,11 +78,11 @@ $isAdmin = $currentUser['role'] === 'admin';
         <div class="ss-card stat-card">
             <div class="stat-card-head">
                 <span class="stat-card-label">Total Users</span>
-                <div class="stat-icon-box bg-violet-100">
-                    <i data-lucide="users" class="w-4 h-4 text-violet-600"></i>
+                <div class="stat-icon-box bg-surface-100">
+                    <i data-lucide="users" class="w-4 h-4 text-surface-600"></i>
                 </div>
             </div>
-            <div class="stat-value" id="stat-users">—</div>
+            <div class="stat-value font-mono tabular-nums" id="stat-users">—</div>
             <div class="stat-caption">Registered roommates</div>
         </div>
     <?php endif; ?>
@@ -77,14 +90,38 @@ $isAdmin = $currentUser['role'] === 'admin';
     <div class="ss-card stat-card">
         <div class="stat-card-head">
             <span class="stat-card-label">Current Month</span>
-            <div class="stat-icon-box bg-green-100">
-                <i data-lucide="calendar" class="w-4 h-4 text-green-700"></i>
+            <div class="stat-icon-box bg-surface-100">
+                <i data-lucide="calendar" class="w-4 h-4 text-surface-600"></i>
             </div>
         </div>
-        <div class="stat-value" style="font-size:22px;letter-spacing:-0.02em;"><?= date('M Y') ?></div>
+        <div class="stat-value text-[22px] tracking-[-0.02em]"><?= date('M Y') ?></div>
         <div class="stat-caption"><?= date('l, d F') ?></div>
     </div>
 
+</div>
+
+<!-- Bento Analytics Row -->
+<div class="ss-card border-t-2 border-t-brand-500 mb-6" id="bento-analytics-card">
+    <div class="ss-card-header flex items-center justify-between flex-wrap gap-2">
+        <div>
+            <h2 class="text-[15px] font-bold text-surface-900 m-0">Spending Breakdown</h2>
+            <p class="text-[13px] text-surface-400 mt-0.5 mb-0">Current month spend by category</p>
+        </div>
+        <span id="analytics-month-total" class="text-sm font-bold font-mono tabular-nums text-brand-700 bg-brand-50 px-3 py-1 rounded-full">—</span>
+    </div>
+    <div class="ss-card-body p-5 flex flex-col sm:flex-row items-center gap-6">
+        <div id="analytics-donut"
+            class="w-32 h-32 rounded-full flex-shrink-0 flex items-center justify-center relative"
+            style="background:conic-gradient(#e2e8f0 0% 100%);">
+            <div class="w-20 h-20 rounded-full bg-white flex flex-col items-center justify-center text-center shadow-inner">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-surface-400">Total</span>
+                <span id="analytics-donut-label" class="text-xs font-bold font-mono tabular-nums text-surface-900">—</span>
+            </div>
+        </div>
+        <div id="analytics-legend" class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-surface-500">
+            <span>Loading breakdown…</span>
+        </div>
+    </div>
 </div>
 
 <!-- Main grid -->
@@ -465,5 +502,68 @@ $isAdmin = $currentUser['role'] === 'admin';
                 '<tr><td colspan="4" class="mini-table-empty-td" style="color:#ef4444;">Failed to load expenses.</td></tr>';
         });
     }
+
+    // ── Bento Spending Breakdown Donut Chart ──────────────────────
+    (function() {
+        var donut = document.getElementById('analytics-donut');
+        var legend = document.getElementById('analytics-legend');
+        var totalEl = document.getElementById('analytics-month-total');
+        var innerEl = document.getElementById('analytics-donut-label');
+        if (!donut || !legend) return;
+
+        var palette = ['#5c6af0', '#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ef4444', '#64748b'];
+        var currentMonth = '<?= date('Y-m') ?>';
+
+        $.getJSON('/expense/getExpenses', function(res) {
+            var rows = (res && res.data) ? res.data : [];
+            var byType = {};
+            var total = 0;
+
+            rows.forEach(function(e) {
+                if ((e.billing_month || '') !== currentMonth) return;
+                var type = e.expense_type || 'Other';
+                var amt = parseFloat(e.amount || 0);
+                if (amt <= 0) return;
+                byType[type] = (byType[type] || 0) + amt;
+                total += amt;
+            });
+
+            var entries = Object.keys(byType).map(function(k) {
+                return { name: k, amount: byType[k] };
+            }).sort(function(a, b) { return b.amount - a.amount; });
+
+            if (total <= 0 || entries.length === 0) {
+                totalEl.textContent = '₹0';
+                innerEl.textContent = '₹0';
+                legend.innerHTML = '<span class="text-sm text-surface-400">No expenses recorded for this month yet.</span>';
+                return;
+            }
+
+            var pct = 0;
+            var stops = entries.map(function(item, idx) {
+                var color = palette[idx % palette.length];
+                var start = pct;
+                pct += (item.amount / total) * 100;
+                item.color = color;
+                item.share = Math.round((item.amount / total) * 100);
+                return color + ' ' + start.toFixed(1) + '% ' + pct.toFixed(1) + '%';
+            });
+
+            donut.style.background = 'conic-gradient(' + stops.join(', ') + ')';
+            var formattedTotal = '₹' + Math.round(total).toLocaleString('en-IN');
+            totalEl.textContent = formattedTotal;
+            innerEl.textContent = formattedTotal;
+
+            legend.innerHTML = entries.map(function(item) {
+                return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-50 border border-surface-200">' +
+                    '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:' + item.color + ';"></span>' +
+                    '<span class="text-xs font-semibold text-surface-800 truncate">' + window.escHtml(item.name) + '</span>' +
+                    '</div>' +
+                    '<span class="text-xs font-mono tabular-nums text-surface-600 flex-shrink-0">₹' + Math.round(item.amount).toLocaleString('en-IN') + ' (' + item.share + '%)</span>' +
+                    '</div>';
+            }).join('');
+        });
+    })();
 </script>
 <?= $this->endSection() ?>

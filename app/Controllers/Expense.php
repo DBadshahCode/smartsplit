@@ -76,6 +76,13 @@ class Expense extends BaseController
 
         $expenseData = $this->getExpenseData($data);
 
+        // Non-blocking duplicate detection (same type, amount, and billing month).
+        $duplicateCount = $this->expenseModel
+            ->where('expense_type_id', $expenseData['expense_type_id'])
+            ->where('amount', $expenseData['amount'])
+            ->where('billing_month', $expenseData['billing_month'])
+            ->countAllResults();
+
         $this->db->transStart();
 
         $expenseId = $this->expenseModel->insert($expenseData);
@@ -101,10 +108,16 @@ class Expense extends BaseController
             );
         }
 
-        return $this->response->setJSON([
+        $response = [
             'status' => 'success',
             'id' => (int) $expenseId,
-        ]);
+        ];
+
+        if ($duplicateCount > 0) {
+            $response['warning'] = 'A similar expense (same type, amount, and billing month) already exists.';
+        }
+
+        return $this->response->setJSON($response);
     }
 
     public function deleteExpense(int $id)

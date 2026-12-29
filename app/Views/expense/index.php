@@ -20,20 +20,24 @@ $isAdmin = $currentUser['role'] === 'admin';
 
 <?= $this->section('content') ?>
 
-<!-- ── Page header ─────────────────────────────────────────────── -->
-<div class="page-header">
+<!-- ── Hero Header ─────────────────────────────────────────────── -->
+<div class="bg-brand-950 text-white rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_8px_28px_rgba(26,27,75,.16)]">
     <div>
-        <h1 class="page-title"><?= $pageTitle ?></h1>
-        <p class="page-subtitle">Track and manage all shared expenses</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-2.5">
+            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+            <span>Expense Tracker</span>
+        </div>
+        <h1 class="text-[24px] font-extrabold tracking-[-0.03em] leading-tight m-0 text-white"><?= $pageTitle ?></h1>
+        <p class="text-sm text-brand-200 mt-1 mb-0">Track, filter, and manage all shared household expenses</p>
     </div>
-    <button onclick="openAddModal()" class="ss-btn ss-btn-primary">
+    <button onclick="openAddModal()" class="ss-btn ss-btn-primary whitespace-nowrap">
         <i data-lucide="plus" class="w-4 h-4"></i>
         Add Expense
     </button>
 </div>
 
 <!-- ── Expenses table card ─────────────────────────────────────── -->
-<div class="ss-card">
+<div class="ss-card border-t-2 border-t-brand-500">
     <div class="ss-card-header flex items-center justify-between flex-wrap gap-3">
         <div>
             <h2 class="text-[15px] font-bold text-surface-900 m-0">All Expenses</h2>
@@ -41,10 +45,10 @@ $isAdmin = $currentUser['role'] === 'admin';
                 <span id="expense-count">—</span> expenses recorded
             </p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
             <div class="flex items-center gap-2">
                 <span class="text-[13px] text-surface-500">Total:</span>
-                <span id="expense-total" class="text-[15px] font-bold text-surface-900 font-mono">—</span>
+                <span id="expense-total" class="text-[15px] font-bold text-surface-900 font-mono tabular-nums">—</span>
             </div>
             <!-- View toggle -->
             <div class="flex items-center gap-0.5 bg-surface-100 rounded-lg p-[3px]">
@@ -65,10 +69,10 @@ $isAdmin = $currentUser['role'] === 'admin';
     <!-- ── Bulk actions bar (admin only) ── -->
     <?php if ($isAdmin): ?>
         <div id="bulk-actions-bar"
-            class="hidden items-center justify-between gap-3 px-5 py-2.5 bg-indigo-50 border-b border-indigo-100 flex-wrap">
+            class="hidden items-center justify-between gap-3 px-5 py-2.5 bg-brand-50 border-b border-brand-100 flex-wrap">
             <div class="flex items-center gap-2.5 flex-wrap">
-                <i data-lucide="check-square" class="w-[15px] h-[15px] text-indigo-700"></i>
-                <span class="text-[13px] font-semibold text-indigo-700">
+                <i data-lucide="check-square" class="w-[15px] h-[15px] text-brand-700"></i>
+                <span class="text-[13px] font-semibold text-brand-700">
                     <span id="bulk-selected-count">0</span> selected
                 </span>
                 <button onclick="clearSelection()"
@@ -267,10 +271,8 @@ $isAdmin = $currentUser['role'] === 'admin';
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="ss-label mb-0">Involved Roommates <span class="required-star">*</span></label>
                     <div class="flex gap-1.5">
-                        <button type="button" onclick="selectAllUsers()" class="ss-btn ss-btn-ghost"
-                            style="padding:4px 10px;font-size:12px;min-height:28px;">All</button>
-                        <button type="button" onclick="deselectAllUsers()" class="ss-btn ss-btn-ghost"
-                            style="padding:4px 10px;font-size:12px;min-height:28px;">None</button>
+                        <button type="button" onclick="selectAllUsers()" class="ss-btn ss-btn-ghost ss-btn-sm">All</button>
+                        <button type="button" onclick="deselectAllUsers()" class="ss-btn ss-btn-ghost ss-btn-sm">None</button>
                     </div>
                 </div>
                 <div id="involved-users-list" class="check-list">
@@ -284,6 +286,9 @@ $isAdmin = $currentUser['role'] === 'admin';
                 <p id="involved-error" class="field-hint hidden">
                     Please select at least one roommate.
                 </p>
+                <div id="add-split-preview"
+                    class="hidden mt-2 px-3 py-2 rounded-lg bg-brand-50 border border-brand-100 text-[13px] font-medium text-brand-700 font-mono tabular-nums">
+                </div>
             </div>
 
             <!-- Actions -->
@@ -307,8 +312,8 @@ $isAdmin = $currentUser['role'] === 'admin';
 <div id="edit-expense-modal" class="modal-panel modal-shell" style="z-index:101;">
     <div class="modal-header">
         <div class="modal-header-info">
-            <div class="modal-header-icon bg-indigo-100">
-                <i data-lucide="pencil" class="w-4 h-4 text-indigo-700"></i>
+            <div class="modal-header-icon bg-brand-50">
+                <i data-lucide="pencil" class="w-4 h-4 text-brand-700"></i>
             </div>
             <div>
                 <h3 class="modal-header-title">Edit Expense</h3>
@@ -750,9 +755,17 @@ $isAdmin = $currentUser['role'] === 'admin';
                 '<span class="ss-badge ss-badge-amber gap-1">' +
                 '<i data-lucide="clock" class="w-[10px] h-[10px]"></i>Pending</span>';
 
-            var involvedNames = window.escHtml((e.involved_names || '').trim());
-            var involvedNamesHtml = involvedNames ?
-                '<div class="mt-0.5 text-xs leading-relaxed text-surface-500">' + involvedNames + '</div>' :
+            var rawInvolved = (e.involved_names || '').split(',').map(function(n) {
+                return n.trim();
+            }).filter(Boolean);
+            var involvedNamesHtml = rawInvolved.length ?
+                '<div class="flex flex-wrap gap-1 mt-1.5">' +
+                rawInvolved.map(function(n) {
+                    return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-brand-50 text-brand-700 border border-brand-100">' +
+                        '<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>' +
+                        window.escHtml(n) + '</span>';
+                }).join('') +
+                '</div>' :
                 '';
 
             var descriptionHtml = e.description ?
@@ -1021,9 +1034,22 @@ $isAdmin = $currentUser['role'] === 'admin';
 
                 +
                 '<td class="dt-cell dt-cell-nowrap dt-cell-center">' +
-                '<span class="ss-involved-badge ss-badge ss-badge-blue gap-[5px]" data-names="' + safeInvolvedNames + '" style="cursor:default;">' +
-                '<i data-lucide="users" class="w-[11px] h-[11px]"></i>' +
-                (e.total_involved || 0) + '</span></td>'
+                (function() {
+                    var namesArr = (e.involved_names || '').split(',').map(function(n) { return n.trim(); }).filter(Boolean);
+                    var shown = namesArr.slice(0, 3);
+                    var extra = namesArr.length - shown.length;
+                    var stack = shown.map(function(n) {
+                        var ini = n.split(/\s+/).map(function(p) { return p.charAt(0).toUpperCase(); }).slice(0, 2).join('');
+                        return '<span class="ss-avatar-mini">' + window.escHtml(ini) + '</span>';
+                    }).join('');
+                    if (extra > 0) {
+                        stack += '<span class="ss-avatar-mini ss-avatar-more">+' + extra + '</span>';
+                    }
+                    if (!stack) {
+                        stack = '<span class="ss-badge ss-badge-blue gap-[5px]"><i data-lucide="users" class="w-[11px] h-[11px]"></i>' + (e.total_involved || 0) + '</span>';
+                    }
+                    return '<span class="ss-involved-badge ss-avatar-stack" data-names="' + safeInvolvedNames + '">' + stack + '</span>';
+                })() + '</td>'
 
                 +
                 '<td class="dt-cell dt-cell-right dt-cell-nowrap">' +
@@ -1374,12 +1400,15 @@ $isAdmin = $currentUser['role'] === 'admin';
     // ── Involved-users tooltip ───────────────────────────────────────
     (function() {
         var tip = document.createElement('div');
+        tip.className = 'ss-involved-popover';
         tip.style.cssText = [
-            'position:fixed', 'z-index:9999', 'background:#1e293b', 'color:#f8fafc',
+            'position:fixed', 'z-index:9999',
+            'box-shadow:0 10px 28px rgba(15,23,42,.18)',
             'font-size:12px', 'font-family:"DM Sans",sans-serif', 'font-weight:500',
-            'line-height:1.5', 'padding:8px 12px', 'border-radius:8px',
-            'pointer-events:none', 'max-width:220px', 'word-break:break-word',
-            'display:none', 'opacity:0', 'transition:opacity .12s',
+            'line-height:1.4', 'padding:10px 12px', 'border-radius:12px',
+            'pointer-events:none', 'max-width:250px', 'word-break:break-word',
+            'display:none', 'opacity:0', 'transition:opacity .12s, transform .12s',
+            'transform:translateY(4px)',
         ].join(';');
         document.body.appendChild(tip);
 
@@ -1387,17 +1416,25 @@ $isAdmin = $currentUser['role'] === 'admin';
         document.addEventListener('mouseover', function(ev) {
             var badge = ev.target.closest('.ss-involved-badge');
             if (!badge) return;
-            var names = (badge.getAttribute('data-names') || '').trim();
-            if (!names) return;
-            var list = names.split(',').map(function(n) {
-                return '\u2022 ' + window.escHtml(n.trim());
-            }).join('<br>');
-            tip.innerHTML = '<div style="margin-bottom:4px;font-weight:700;font-size:11px;color:#94a3b8;letter-spacing:.05em;text-transform:uppercase;">Involved</div>' + list;
+            var raw = (badge.getAttribute('data-names') || '').split(',').map(function(n) {
+                return n.trim();
+            }).filter(Boolean);
+            if (!raw.length) return;
+            var chips = raw.map(function(n) {
+                var initials = n.split(/\s+/).map(function(p) { return p.charAt(0).toUpperCase(); }).slice(0, 2).join('');
+                return '<div style="display:flex;align-items:center;gap:7px;padding:3px 0;">' +
+                    '<span class="ss-avatar-mini" style="margin-left:0;width:20px;height:20px;font-size:9px;border-width:0;">' +
+                    window.escHtml(initials) + '</span>' +
+                    '<span class="text-surface-800 font-medium">' + window.escHtml(n) + '</span></div>';
+            }).join('');
+            tip.innerHTML = '<div class="border-b border-surface-100" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;padding-bottom:5px;">' +
+                '<span class="text-surface-500" style="font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Involved Members</span>' +
+                '<span class="ss-badge ss-badge-blue" style="font-size:10px;padding:1px 6px;">' + raw.length + '</span></div>' + chips;
             clearTimeout(showTimer);
             showTimer = setTimeout(function() {
                 var rect = badge.getBoundingClientRect();
-                var tipW = tip.offsetWidth || 180;
-                var tipH = tip.offsetHeight || 60;
+                var tipW = tip.offsetWidth || 200;
+                var tipH = tip.offsetHeight || 80;
                 var left = rect.left + rect.width / 2 - tipW / 2;
                 var top = rect.top - tipH - 8;
                 if (left < 8) left = 8;
@@ -1408,6 +1445,7 @@ $isAdmin = $currentUser['role'] === 'admin';
                 tip.style.display = 'block';
                 requestAnimationFrame(function() {
                     tip.style.opacity = '1';
+                    tip.style.transform = 'translateY(0)';
                 });
             }, 80);
         });
@@ -1415,9 +1453,49 @@ $isAdmin = $currentUser['role'] === 'admin';
             if (!ev.target.closest('.ss-involved-badge')) return;
             clearTimeout(showTimer);
             tip.style.opacity = '0';
+            tip.style.transform = 'translateY(4px)';
             setTimeout(function() {
                 tip.style.display = 'none';
             }, 120);
+        });
+    })();
+
+    // ── Live split preview (Add Expense modal) ────────────────────────
+    (function() {
+        var preview = document.getElementById('add-split-preview');
+        var list = document.getElementById('involved-users-list');
+        if (!preview || !list) return;
+
+        function updateSplitPreview() {
+            var amountInput = document.querySelector('#addExpenseForm input[name="amount"]');
+            var amount = parseFloat(amountInput ? amountInput.value : 0) || 0;
+            var checked = list.querySelectorAll('input[name="involved_users[]"]:checked').length;
+
+            if (amount <= 0 || checked <= 0) {
+                preview.classList.add('hidden');
+                preview.textContent = '';
+                return;
+            }
+
+            var perPerson = amount / checked;
+            preview.textContent = 'Equal split preview: ₹' + perPerson.toFixed(2) + ' / person (' + checked + ' selected)';
+            preview.classList.remove('hidden');
+        }
+
+        document.addEventListener('input', function(ev) {
+            if (ev.target && ev.target.closest('#addExpenseForm') && ev.target.name === 'amount') {
+                updateSplitPreview();
+            }
+        });
+        document.addEventListener('change', function(ev) {
+            if (ev.target && ev.target.closest('#involved-users-list')) {
+                updateSplitPreview();
+            }
+        });
+        document.addEventListener('click', function(ev) {
+            if (ev.target && (ev.target.getAttribute('onclick') === 'selectAllUsers()' || ev.target.getAttribute('onclick') === 'deselectAllUsers()')) {
+                setTimeout(updateSplitPreview, 0);
+            }
         });
     })();
 </script>

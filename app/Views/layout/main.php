@@ -81,17 +81,17 @@
     </script>
 
     <!-- SS.Table (custom table component — replaces DataTables) -->
-    <script src="<?= base_url('assets/js/ss-table.js') ?>?v=5"></script>
+    <script src="<?= base_url('assets/js/ss-table.js') ?>?v=6"></script>
 
     <!-- App javascript — externalized so the browser caches it across
          page navigations instead of re-downloading it with every
          request (bump ?v= when app.css changes) -->
-    <script src="<?= base_url('assets/js/app.js') ?>?v=5"></script>
+    <script src="<?= base_url('assets/js/app.js') ?>?v=6"></script>
 
     <!-- App stylesheet — externalized so the browser caches it across
          page navigations instead of re-downloading it with every
          request (bump ?v= when app.css changes) -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>?v=6">
 </head>
 
 <body class="h-full bg-surface-50">
@@ -163,6 +163,15 @@
                     <i data-lucide="calendar"></i>
                     <?= date('F Y') ?>
                 </span>
+
+                <!-- Command Palette & Theme Toggle -->
+                <button type="button" class="ss-tool-pill" onclick="window.openSsCmd()" title="Command Palette (Ctrl+K)">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Ctrl+K</span>
+                </button>
+                <button type="button" class="ss-tool-pill" id="ss-theme-btn" onclick="window.toggleSsTheme()" title="Toggle Light / Dark Mode">
+                    <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                </button>
 
                 <!-- User avatar + dropdown -->
                 <div class="relative" id="user-menu-wrapper">
@@ -569,6 +578,121 @@
     </script>
 
     <?= $this->renderSection('scripts') ?>
+
+    <?php if (session()->get('is_logged_in')): ?>
+        <!-- ── Mobile Bottom App Dock ── -->
+        <?php $dockSeg = service('uri')->getSegment(1); ?>
+        <nav id="ss-mobile-dock" aria-label="Mobile Navigation">
+            <a href="<?= base_url('/') ?>" class="ss-dock-link <?= $dockSeg === '' ? 'active' : '' ?>">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>Home</span>
+            </a>
+            <a href="<?= base_url('/expense') ?>" class="ss-dock-link <?= $dockSeg === 'expense' ? 'active' : '' ?>">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>Expenses</span>
+            </a>
+            <a href="<?= base_url('/expense') ?>" class="ss-dock-fab" title="Add Expense">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+            </a>
+            <a href="<?= base_url('/finaldistribution') ?>" class="ss-dock-link <?= $dockSeg === 'finaldistribution' ? 'active' : '' ?>">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                <span>Split</span>
+            </a>
+            <a href="<?= base_url('/profile') ?>" class="ss-dock-link <?= $dockSeg === 'profile' ? 'active' : '' ?>">
+                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <!-- ── Command Palette (Ctrl+K) ── -->
+        <div id="ss-cmd-backdrop" onclick="if (event.target === this) window.closeSsCmd()">
+            <div id="ss-cmd-dialog" role="dialog" aria-modal="true" aria-label="Command Palette">
+                <input type="text" id="ss-cmd-input" class="ss-cmd-input" placeholder="Jump to a page or action…">
+                <div id="ss-cmd-list" class="ss-cmd-list">
+                    <a href="<?= base_url('/') ?>" class="ss-cmd-item"><span>Dashboard</span><span class="text-xs text-surface-400">Page</span></a>
+                    <a href="<?= base_url('/expense') ?>" class="ss-cmd-item"><span>Expenses</span><span class="text-xs text-surface-400">Page</span></a>
+                    <a href="<?= base_url('/expensetype') ?>" class="ss-cmd-item"><span>Expense Types</span><span class="text-xs text-surface-400">Page</span></a>
+                    <a href="<?= base_url('/absentday') ?>" class="ss-cmd-item"><span>Absent Days</span><span class="text-xs text-surface-400">Page</span></a>
+                    <a href="<?= base_url('/finaldistribution') ?>" class="ss-cmd-item"><span>Final Distribution</span><span class="text-xs text-surface-400">Report</span></a>
+                    <?php if (session()->get('role') === 'admin'): ?>
+                        <a href="<?= base_url('/user') ?>" class="ss-cmd-item"><span>Users</span><span class="text-xs text-surface-400">Admin</span></a>
+                    <?php endif; ?>
+                    <a href="<?= base_url('/profile') ?>" class="ss-cmd-item"><span>My Profile</span><span class="text-xs text-surface-400">Account</span></a>
+                    <button type="button" class="ss-cmd-item" onclick="window.toggleSsTheme(); window.closeSsCmd();"><span>Toggle Light / Dark Mode</span><span class="text-xs text-surface-400">Theme</span></button>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <script>
+        (function() {
+            function syncThemeIcon() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var btn = document.getElementById('ss-theme-btn');
+                if (!btn) return;
+                btn.innerHTML = '<i data-lucide="' + (isDark ? 'sun' : 'moon') + '" class="w-3.5 h-3.5"></i>';
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons({ nodes: [btn] });
+                }
+            }
+
+            // Apply saved theme immediately
+            var saved = localStorage.getItem('ss_theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+            document.addEventListener('DOMContentLoaded', syncThemeIcon);
+
+            window.toggleSsTheme = function() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('ss_theme', 'light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('ss_theme', 'dark');
+                }
+                syncThemeIcon();
+            };
+
+            var backdrop = document.getElementById('ss-cmd-backdrop');
+            var input = document.getElementById('ss-cmd-input');
+            var list = document.getElementById('ss-cmd-list');
+
+            window.openSsCmd = function() {
+                if (!backdrop || !input) return;
+                backdrop.classList.add('open');
+                input.value = '';
+                filterCmd('');
+                setTimeout(function() { input.focus(); }, 20);
+            };
+
+            window.closeSsCmd = function() {
+                if (backdrop) backdrop.classList.remove('open');
+            };
+
+            function filterCmd(q) {
+                if (!list) return;
+                var term = (q || '').toLowerCase().trim();
+                list.querySelectorAll('.ss-cmd-item').forEach(function(item) {
+                    item.style.display = item.textContent.toLowerCase().indexOf(term) !== -1 ? 'flex' : 'none';
+                });
+            }
+
+            if (input) {
+                input.addEventListener('input', function() { filterCmd(this.value); });
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    window.openSsCmd();
+                } else if (e.key === 'Escape') {
+                    window.closeSsCmd();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
